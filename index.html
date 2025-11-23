@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuvveti Tanıyalım - 3. Sınıf Testi</title>
+
+<!-- Tailwind CSS (Tasarım için) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Quicksand Yazı Tipi -->
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+font-family: 'Quicksand', sans-serif;
+background-color: #3A5A40; /* Düz Yeşil Arka Plan */
+color: white;
+overflow-x: hidden;
+user-select: none; /* Metin seçimini engelle */
+}
+
+.card-shadow {
+box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-shadow {
+box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+transition: all 0.1s;
+}
+
+.btn-shadow:active {
+box-shadow: none;
+transform: translateY(5px);
+}
+
+/* Titreme Animasyonu (Yanlış cevap için) */
+@keyframes shake {
+0%, 100% { transform: translateX(0); }
+10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+.shake {
+animation: shake 0.5s;
+}
+
+/* Kalp Atışı Animasyonu */
+@keyframes pulse-heart {
+0% { transform: scale(1); }
+50% { transform: scale(1.1); }
+100% { transform: scale(1); }
+}
+.heart-pulse {
+animation: pulse-heart 1.5s infinite;
+}
+</style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+<!-- OYUN ALANI -->
+<div id="game-container" class="w-full max-w-lg mx-auto relative">
+
+<!-- 1. BAŞLANGIÇ EKRANI -->
+<div id="start-screen" class="bg-white/10 backdrop-blur-md p-8 rounded-3xl border-4 border-white/20 text-center animate-fade-in">
+<h1 class="text-4xl font-bold mb-6 text-[#DAD7CD] drop-shadow-md">Kuvveti Tanıyalım</h1>
+
+<div class="flex justify-center gap-2 mb-8">
+<!-- 4 Kalp İkonu -->
+<svg class="w-8 h-8 text-[#ef476f] fill-current heart-pulse" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+<svg class="w-8 h-8 text-[#ef476f] fill-current heart-pulse" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+<svg class="w-8 h-8 text-[#ef476f] fill-current heart-pulse" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+<svg class="w-8 h-8 text-[#ef476f] fill-current heart-pulse" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+</div>
+
+<p class="text-xl mb-8 text-[#DAD7CD]">3. Sınıf Fen Bilimleri Testi</p>
+
+<button onclick="startGame()" class="w-full py-4 bg-[#e9c46a] hover:bg-[#e7bb4d] text-[#264653] font-bold rounded-2xl btn-shadow text-xl">
+Teste Başla
+</button>
+</div>
+
+<!-- 2. SORU EKRANI (Başlangıçta gizli) -->
+<div id="quiz-screen" class="hidden flex-col h-full">
+<!-- Üst Bilgi: Canlar ve Soru Sayısı -->
+<div class="flex justify-between items-center mb-4 px-2">
+<div id="lives-container" class="flex gap-1">
+<!-- Canlar JS ile buraya eklenecek -->
+</div>
+<div class="text-[#DAD7CD] font-bold text-xl tracking-wider">
+Soru <span id="current-question-num">1</span>/<span id="total-questions">12</span>
+</div>
+</div>
+
+<!-- Soru Kartı -->
+<div class="bg-[#fdfdfd] rounded-3xl p-8 shadow-xl border-b-8 border-[#dcdcdc] min-h-[220px] flex items-center justify-center mb-6 relative">
+<p id="question-text" class="text-2xl md:text-3xl font-bold text-center text-[#2b2d42] leading-tight">
+Soru yükleniyor...
+</p>
+</div>
+
+<!-- Şıklar -->
+<div class="space-y-4" id="options-container">
+<!-- Butonlar JS ile buraya eklenecek -->
+</div>
+</div>
+
+<!-- 3. OYUN BİTTİ EKRANI (Başlangıçta gizli) -->
+<div id="game-over-screen" class="hidden bg-white/90 p-8 rounded-3xl shadow-2xl text-center border-b-8 border-red-200">
+<div class="flex justify-center mb-4">
+<svg class="w-24 h-24 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+</div>
+<h2 class="text-3xl font-bold text-gray-800 mb-2">Oyun Bitti!</h2>
+<p class="text-gray-600 mb-6 text-lg">Canların tükendi. Tekrar denemek ister misin?</p>
+<button onclick="resetGame()" class="w-full py-4 bg-[#2a9d8f] hover:bg-[#21867a] text-white font-bold rounded-2xl btn-shadow text-xl flex items-center justify-center gap-2">
+Tekrar Dene
+</button>
+</div>
+
+<!-- 4. TEBRİKLER EKRANI (Başlangıçta gizli) -->
+<div id="success-screen" class="hidden bg-white/90 p-8 rounded-3xl shadow-2xl text-center border-b-8 border-green-200">
+<div class="flex justify-center mb-4">
+<svg class="w-24 h-24 text-yellow-500 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+</div>
+<h2 class="text-3xl font-bold text-gray-800 mb-2">Tebrikler!</h2>
+<p class="text-gray-600 mb-6 text-lg">Tüm soruları başarıyla tamamladın.</p>
+<button onclick="resetGame()" class="w-full py-4 bg-[#2a9d8f] hover:bg-[#21867a] text-white font-bold rounded-2xl btn-shadow text-xl flex items-center justify-center gap-2">
+Tekrar Oyna
+</button>
+</div>
+
+</div>
+
+<!-- JAVASCRIPT KODLARI -->
+<script>
+// --- VERİLER ---
+const questions = [
+{
+text: "Hareketli bir cisme hareket yönüne ters bir kuvvet uygulanırsa cisim nasıl tepki verir?",
+options: [
+{ id: 'A', text: "Hızlanır", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Yavaşlar", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Yönü değişmez", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'B'
+},
+{
+text: "Aşağıdakilerden hangisi dönme hareketi yapar?",
+options: [
+{ id: 'A', text: "Salıncak", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Vantilatör", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Kaydırak", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'B'
+},
+{
+text: "Çekmeceyi açarken hangi kuvveti uygularız?",
+options: [
+{ id: 'A', text: "Çekme", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "İtme", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Dönme", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'A'
+},
+{
+text: "Ayçiçeklerinin güneşe doğru dönmesi hangi hareket türüne örnektir?",
+options: [
+{ id: 'A', text: "Sallanma", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Yönelme", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Yavaşlama", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'B'
+},
+{
+text: "Parktaki salıncakta sallanan bir çocuk hangi hareketi yapar?",
+options: [
+{ id: 'A', text: "Dönme", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Hızlanma", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Sallanma", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'C'
+},
+{
+text: "Daldan kopan elmanın yere düşmesine sebep olan kuvvet hangisidir?",
+options: [
+{ id: 'A', text: "Yer çekimi", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "İtme", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Sürtünme", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'A'
+},
+{
+text: "Durağa yaklaşan bir dolmuşun hareketi nasıldır?",
+options: [
+{ id: 'A', text: "Hızlanma", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Yavaşlama", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Sallanma", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'B'
+},
+{
+text: "Aşağıdakilerden hangisi kuvvetin cisimler üzerindeki etkilerinden biri değildir?",
+options: [
+{ id: 'A', text: "Şekil değiştirme", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Renk değiştirme", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Yön değiştirme", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'B'
+},
+{
+text: "Futbolcunun kaleye şut çekmesi, topa hangi kuvveti uyguladığını gösterir?",
+options: [
+{ id: 'A', text: "İtme", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Çekme", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Sallanma", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'A'
+},
+{
+text: "Kırmızı ışığı gören şoför frene basınca araba hangi hareketi yapar?",
+options: [
+{ id: 'A', text: "Hızlanma", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Yavaşlama", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Dönme", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'B'
+},
+{
+text: "Halat çekme oyununda takımlar halata hangi kuvveti uygular?",
+options: [
+{ id: 'A', text: "İtme", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Çekme", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Dönme", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'B'
+},
+{
+text: "Hızla dönen bir vantilatöre dokunmak neden tehlikelidir?",
+options: [
+{ id: 'A', text: "Bizi serinletir", colorClass: "bg-red-400 border-red-600" },
+{ id: 'B', text: "Yaralayabilir", colorClass: "bg-blue-400 border-blue-600" },
+{ id: 'C', text: "Pervane durur", colorClass: "bg-green-400 border-green-600" }
+],
+correct: 'B'
+}
+];
+
+// --- OYUN DURUMU DEĞİŞKENLERİ ---
+let currentQuestionIndex = 0;
+let lives = 4;
+let isProcessing = false; // Tıklamayı engellemek için
+
+// --- HTML ELEMENTLERİ ---
+const screens = {
+start: document.getElementById('start-screen'),
+quiz: document.getElementById('quiz-screen'),
+gameOver: document.getElementById('game-over-screen'),
+success: document.getElementById('success-screen')
+};
+
+const els = {
+questionText: document.getElementById('question-text'),
+optionsContainer: document.getElementById('options-container'),
+livesContainer: document.getElementById('lives-container'),
+currentQNum: document.getElementById('current-question-num'),
+totalQuestions: document.getElementById('total-questions')
+};
+
+// --- FONKSİYONLAR ---
+
+function showScreen(screenName) {
+// Tüm ekranları gizle
+Object.values(screens).forEach(el => el.classList.add('hidden'));
+Object.values(screens).forEach(el => el.classList.remove('flex'));
+
+// İstenilen ekranı göster
+const target = screens[screenName];
+target.classList.remove('hidden');
+if (screenName === 'quiz') {
+target.classList.add('flex'); // Quiz ekranı flex yapısında
+} else {
+target.classList.add('block');
+}
+}
+
+function updateLivesUI() {
+let html = '';
+for (let i = 0; i < 4; i++) {
+if (i < lives) {
+// Dolu Kalp
+html += `<svg class="w-8 h-8 text-[#ef476f] fill-[#ef476f]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+} else {
+// Boş/Soluk Kalp
+html += `<svg class="w-8 h-8 text-gray-400 opacity-30 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+}
+}
+els.livesContainer.innerHTML = html;
+}
+
+function loadQuestion() {
+const q = questions[currentQuestionIndex];
+
+// Metinleri güncelle
+els.questionText.innerText = q.text;
+els.currentQNum.innerText = currentQuestionIndex + 1;
+els.totalQuestions.innerText = questions.length;
+
+// Şıkları temizle ve oluştur
+els.optionsContainer.innerHTML = '';
+
+q.options.forEach(opt => {
+const btn = document.createElement('button');
+// Tailwind sınıflarını ata
+btn.className = `w-full py-4 rounded-2xl font-bold text-xl text-white btn-shadow border-b-[6px] transition-all duration-150 ${opt.colorClass}`;
+btn.innerText = opt.text;
+
+// Tıklama olayı
+btn.onclick = () => handleAnswer(opt.id, btn);
+
+els.optionsContainer.appendChild(btn);
+});
+}
+
+function handleAnswer(selectedId, btnElement) {
+if (isProcessing) return;
+isProcessing = true;
+
+const currentQ = questions[currentQuestionIndex];
+const isCorrect = selectedId === currentQ.correct;
+
+if (isCorrect) {
+// Doğru cevap: Yeşil yap, büyü
+btnElement.className = "w-full py-4 rounded-2xl font-bold text-xl text-white border-b-[6px] bg-green-500 border-green-700 ring-4 ring-green-300 scale-105 transition-all";
+} else {
+// Yanlış cevap: Titre, kırmızı yap
+btnElement.className = "w-full py-4 rounded-2xl font-bold text-xl text-white border-b-[6px] bg-red-500 border-red-700 shake";
+lives--;
+updateLivesUI();
+
+// Doğru olanı göster (kullanıcı öğrensin)
+const allBtns = els.optionsContainer.children;
+for (let btn of allBtns) {
+// Buton metni üzerinden veya index ile doğru şıkkı bulabiliriz ama burada basitçe renk kontrolü yapıyoruz
+// Daha sağlamı: ID kontrolü
+// Ancak burada basitleştirmek için döngüyle doğru şıkkı bulalım:
+const correctOpt = currentQ.options.find(o => o.id === currentQ.correct);
+if (btn.innerText === correctOpt.text) {
+btn.classList.add('opacity-80', 'bg-green-500', 'border-green-700');
+} else if (btn !== btnElement) {
+btn.classList.add('opacity-40');
+}
+}
+}
+
+// Geçiş işlemleri
+setTimeout(() => {
+if (lives <= 0) {
+showScreen('gameOver');
+} else if (currentQuestionIndex < questions.length - 1) {
+currentQuestionIndex++;
+loadQuestion();
+} else {
+showScreen('success');
+}
+isProcessing = false;
+}, 1500);
+}
+
+function startGame() {
+currentQuestionIndex = 0;
+lives = 4;
+updateLivesUI();
+loadQuestion();
+showScreen('quiz');
+}
+
+function resetGame() {
+startGame();
+}
+
+// Başlangıçta sadece start ekranı
+// showScreen('start') zaten HTML yapısında varsayılan olarak ayarlı
+
+</script>
+</body>
+</html>
